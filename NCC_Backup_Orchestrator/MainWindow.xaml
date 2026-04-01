@@ -1,0 +1,297 @@
+<Window x:Class="NCC_Backup_Orchestrator.MainWindow"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        Title="NCC Backup Orchestrator" Height="650" Width="850"
+        Background="#1E1E1E" Foreground="#E2E2E2" WindowStartupLocation="CenterScreen">
+    
+    <Window.Resources>
+        <Style TargetType="TextBlock">
+            <Setter Property="Foreground" Value="#E2E2E2"/>
+            <Setter Property="VerticalAlignment" Value="Center"/>
+            <Setter Property="Margin" Value="5"/>
+        </Style>
+        <Style TargetType="TextBox">
+            <Setter Property="Background" Value="#333333"/>
+            <Setter Property="Foreground" Value="#FFFFFF"/>
+            <Setter Property="BorderBrush" Value="#555555"/>
+            <Setter Property="Margin" Value="5"/>
+            <Setter Property="Padding" Value="4"/>
+            <Setter Property="VerticalContentAlignment" Value="Center"/>
+        </Style>
+        <Style TargetType="PasswordBox">
+            <Setter Property="Background" Value="#333333"/>
+            <Setter Property="Foreground" Value="#FFFFFF"/>
+            <Setter Property="BorderBrush" Value="#555555"/>
+            <Setter Property="Margin" Value="5"/>
+            <Setter Property="Padding" Value="4"/>
+            <Setter Property="VerticalContentAlignment" Value="Center"/>
+        </Style>
+        <Style TargetType="ComboBox">
+            <Setter Property="Margin" Value="5"/>
+            <Setter Property="Padding" Value="4"/>
+            <Setter Property="VerticalContentAlignment" Value="Center"/>
+        </Style>
+        <Style TargetType="CheckBox">
+            <Setter Property="Foreground" Value="#E2E2E2"/>
+            <Setter Property="VerticalAlignment" Value="Center"/>
+            <Setter Property="Margin" Value="5"/>
+        </Style>
+        <Style TargetType="Button">
+            <Setter Property="Background" Value="#2D2D30"/>
+            <Setter Property="Foreground" Value="#FFFFFF"/>
+            <Setter Property="BorderBrush" Value="#555555"/>
+            <Setter Property="Padding" Value="10,5"/>
+            <Setter Property="Margin" Value="5"/>
+            <Setter Property="Cursor" Value="Hand"/>
+            <Setter Property="Template">
+                <Setter.Value>
+                    <ControlTemplate TargetType="Button">
+                        <Border x:Name="border"
+                                Background="{TemplateBinding Background}"
+                                BorderBrush="{TemplateBinding BorderBrush}"
+                                BorderThickness="1" CornerRadius="3"
+                                Padding="{TemplateBinding Padding}">
+                            <ContentPresenter HorizontalAlignment="Center" VerticalAlignment="Center"/>
+                        </Border>
+                        <ControlTemplate.Triggers>
+                            <Trigger Property="IsMouseOver" Value="True">
+                                <Setter TargetName="border" Property="BorderBrush" Value="#00A2ED"/>
+                                <Setter TargetName="border" Property="Background" Value="#3E3E42"/>
+                            </Trigger>
+                            <Trigger Property="IsPressed" Value="True">
+                                <Setter TargetName="border" Property="Background" Value="#007ACC"/>
+                                <Setter TargetName="border" Property="BorderBrush" Value="#007ACC"/>
+                            </Trigger>
+                            <Trigger Property="IsEnabled" Value="False">
+                                <Setter TargetName="border" Property="Background" Value="#1A1A1A"/>
+                                <Setter TargetName="border" Property="BorderBrush" Value="#333333"/>
+                                <Setter Property="Foreground" Value="#666666"/>
+                            </Trigger>
+                        </ControlTemplate.Triggers>
+                    </ControlTemplate>
+                </Setter.Value>
+            </Setter>
+        </Style>
+        <Style TargetType="TabItem">
+            <Setter Property="Background" Value="#2D2D30"/>
+            <Setter Property="Foreground" Value="#111111"/>
+            <Setter Property="Padding" Value="10,5"/>
+            <Style.Triggers>
+                <Trigger Property="IsSelected" Value="True">
+                    <Setter Property="Background" Value="#3F3F46"/>
+                    <Setter Property="Foreground" Value="#111111"/>
+                </Trigger>
+            </Style.Triggers>
+        </Style>
+        <Style TargetType="TabControl">
+            <Setter Property="Background" Value="#252526"/>
+            <Setter Property="BorderBrush" Value="#3F3F46"/>
+        </Style>
+    </Window.Resources>
+
+    <DockPanel Margin="10" LastChildFill="True">
+
+        <!-- BOTTOM: Console (docked first = always visible at bottom) -->
+        <Border DockPanel.Dock="Bottom" BorderBrush="#555555" BorderThickness="1" Background="#0C0C0C" Height="150" Margin="0,5,0,0">
+            <ScrollViewer x:Name="ConsoleScrollViewer" VerticalScrollBarVisibility="Auto">
+                <TextBox x:Name="ConsoleOutput" IsReadOnly="True" Background="Transparent" Foreground="#00FF00"
+                         BorderThickness="0" FontFamily="Consolas" TextWrapping="Wrap" Margin="5"/>
+            </ScrollViewer>
+        </Border>
+
+        <!-- BOTTOM: Progress Bar (docked second = above console) -->
+        <Border DockPanel.Dock="Bottom" Background="#1A2A3A" BorderBrush="#00A2ED" BorderThickness="2" Padding="12,8" Margin="0,5,0,0">
+            <Grid>
+                <Grid.RowDefinitions>
+                    <RowDefinition Height="Auto"/>
+                    <RowDefinition Height="Auto"/>
+                </Grid.RowDefinitions>
+                <Grid Grid.Row="0" Margin="0,0,0,6">
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="Auto"/>
+                        <ColumnDefinition Width="*"/>
+                        <ColumnDefinition Width="Auto"/>
+                    </Grid.ColumnDefinitions>
+                    <TextBlock x:Name="txtProgressLabel" Grid.Column="0" Text="Ready — No operation in progress"
+                               Foreground="#CCCCCC" FontFamily="Consolas" FontSize="13" FontWeight="Bold" Margin="0"/>
+                    <TextBlock x:Name="txtProgressSpeed" Grid.Column="1" Text=""
+                               Foreground="#00A2ED" FontFamily="Consolas" FontSize="13" FontWeight="Bold" HorizontalAlignment="Center" Margin="0"/>
+                    <TextBlock x:Name="txtProgressETA" Grid.Column="2" Text=""
+                               Foreground="#4CAF50" FontFamily="Consolas" FontSize="13" FontWeight="Bold" Margin="0"/>
+                </Grid>
+                <Grid Grid.Row="1">
+                    <ProgressBar x:Name="prgTransfer" Height="24" Minimum="0" Maximum="100" Value="0"
+                                 Background="#0D1A26" Foreground="#007ACC" BorderBrush="#00A2ED" BorderThickness="1"/>
+                    <TextBlock x:Name="txtProgressPercent" HorizontalAlignment="Center" VerticalAlignment="Center"
+                               Foreground="#FFFFFF" FontFamily="Consolas" FontSize="13" FontWeight="Bold" Text="0%"/>
+                </Grid>
+            </Grid>
+        </Border>
+
+        <!-- FILL: TabControl (takes remaining space) -->
+        <TabControl Margin="0,0,0,5">
+            <!-- Dashboard Tab (Settings + Health) -->
+            <TabItem Header="Dashboard">
+                <ScrollViewer VerticalScrollBarVisibility="Auto">
+                    <StackPanel Margin="10">
+
+                        <!-- HEALTH STATUS PANEL -->
+                        <Border BorderBrush="#3F3F46" BorderThickness="1" Background="#252526" Padding="10" Margin="0,0,0,8">
+                            <Grid>
+                                <Grid.ColumnDefinitions>
+                                    <ColumnDefinition Width="*"/>
+                                    <ColumnDefinition Width="*"/>
+                                    <ColumnDefinition Width="*"/>
+                                    <ColumnDefinition Width="*"/>
+                                </Grid.ColumnDefinitions>
+
+                                <!-- Last Backup -->
+                                <StackPanel Grid.Column="0" Margin="5,0">
+                                    <TextBlock Text="LAST BACKUP" FontSize="9" Foreground="#888888" FontWeight="Bold" Margin="0,0,0,2"/>
+                                    <TextBlock x:Name="txtLastBackup" Text="Unknown" FontSize="12" Foreground="#AAAAAA" FontWeight="Bold"/>
+                                    <TextBlock x:Name="txtLastBackupAge" Text="" FontSize="10" Foreground="#666666"/>
+                                </StackPanel>
+
+                                <!-- Staging Drive Space -->
+                                <StackPanel Grid.Column="1" Margin="5,0">
+                                    <TextBlock Text="STAGING DRIVE" FontSize="9" Foreground="#888888" FontWeight="Bold" Margin="0,0,0,2"/>
+                                    <TextBlock x:Name="txtStagingSpace" Text="--" FontSize="12" Foreground="#AAAAAA" FontWeight="Bold"/>
+                                    <ProgressBar x:Name="prgStagingSpace" Height="6" Minimum="0" Maximum="100" Value="0"
+                                                 Background="#333333" Foreground="#007ACC" BorderThickness="0" Margin="0,3,0,0"/>
+                                </StackPanel>
+
+                                <!-- OS Drive Space -->
+                                <StackPanel Grid.Column="2" Margin="5,0">
+                                    <TextBlock Text="OS DRIVE (C:)" FontSize="9" Foreground="#888888" FontWeight="Bold" Margin="0,0,0,2"/>
+                                    <TextBlock x:Name="txtOsDriveSpace" Text="--" FontSize="12" Foreground="#AAAAAA" FontWeight="Bold"/>
+                                    <ProgressBar x:Name="prgOsDriveSpace" Height="6" Minimum="0" Maximum="100" Value="0"
+                                                 Background="#333333" Foreground="#007ACC" BorderThickness="0" Margin="0,3,0,0"/>
+                                </StackPanel>
+
+                                <!-- Next Backup / Cloud -->
+                                <StackPanel Grid.Column="3" Margin="5,0">
+                                    <TextBlock Text="NEXT SCHEDULED" FontSize="9" Foreground="#888888" FontWeight="Bold" Margin="0,0,0,2"/>
+                                    <TextBlock x:Name="txtNextBackup" Text="--" FontSize="12" Foreground="#AAAAAA" FontWeight="Bold"/>
+                                    <TextBlock x:Name="txtCloudStatus" Text="Cloud: Not Connected" FontSize="10" FontWeight="Bold"
+                                               Foreground="#FF4444" Margin="0,2,0,0"/>
+                                </StackPanel>
+                            </Grid>
+                        </Border>
+
+                        <!-- SETTINGS GRID -->
+                        <Grid>
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="Auto"/>
+                                <ColumnDefinition Width="*"/>
+                                <ColumnDefinition Width="20"/>
+                                <ColumnDefinition Width="Auto"/>
+                                <ColumnDefinition Width="*"/>
+                            </Grid.ColumnDefinitions>
+                            <Grid.RowDefinitions>
+                                <RowDefinition Height="Auto"/>
+                                <RowDefinition Height="Auto"/>
+                                <RowDefinition Height="Auto"/>
+                                <RowDefinition Height="Auto"/>
+                                <RowDefinition Height="Auto"/>
+                                <RowDefinition Height="Auto"/>
+                                <RowDefinition Height="Auto"/>
+                            </Grid.RowDefinitions>
+
+                            <!-- Left Column: Backup Settings -->
+                            <TextBlock Text="Local Staging Drive:" Grid.Row="0" Grid.Column="0"/>
+                            <ComboBox x:Name="cmbStagingDrive" Grid.Row="0" Grid.Column="1"/>
+
+                            <TextBlock Text="Rclone Remote:" Grid.Row="1" Grid.Column="0"/>
+                            <TextBox x:Name="txtRcloneRemote" Grid.Row="1" Grid.Column="1"/>
+
+                            <TextBlock Text="Log Directory:" Grid.Row="2" Grid.Column="0"/>
+                            <TextBox x:Name="txtLogDir" Grid.Row="2" Grid.Column="1"/>
+
+                            <TextBlock Text="Backup Time:" Grid.Row="3" Grid.Column="0"/>
+                            <TextBox x:Name="txtBackupTime" Grid.Row="3" Grid.Column="1" ToolTip="Format HH:MM e.g. 02:00"/>
+
+                            <CheckBox x:Name="chkEnableThrottle" Content="Enable Network Throttling (8.5 MB/s cap)" Grid.Row="4" Grid.Column="0" Grid.ColumnSpan="2"/>
+                            <CheckBox x:Name="chkEnableAutomation" Content="Enable Automated Backups (Task Scheduler)" Grid.Row="5" Grid.Column="0" Grid.ColumnSpan="2"/>
+
+                            <!-- Right Column: SMTP & Retention -->
+                            <TextBlock Text="Retention Days:" Grid.Row="0" Grid.Column="3"/>
+                            <TextBox x:Name="txtRetentionDays" Grid.Row="0" Grid.Column="4"/>
+
+                            <TextBlock Text="SMTP Server:" Grid.Row="1" Grid.Column="3"/>
+                            <TextBox x:Name="txtSmtpServer" Grid.Row="1" Grid.Column="4"/>
+
+                            <TextBlock Text="SMTP Port:" Grid.Row="2" Grid.Column="3"/>
+                            <TextBox x:Name="txtSmtpPort" Grid.Row="2" Grid.Column="4"/>
+
+                            <TextBlock Text="SMTP User:" Grid.Row="3" Grid.Column="3"/>
+                            <TextBox x:Name="txtSmtpUser" Grid.Row="3" Grid.Column="4"/>
+
+                            <TextBlock Text="SMTP Password:" Grid.Row="4" Grid.Column="3"/>
+                            <PasswordBox x:Name="pwdSmtpPassword" Grid.Row="4" Grid.Column="4"/>
+
+                            <!-- Save Settings Button -->
+                            <Button x:Name="btnSaveSettings" Content="Save Settings" FontWeight="Bold" Background="#007ACC"
+                                    Grid.Row="6" Grid.Column="0" Grid.ColumnSpan="5" Margin="5,15,5,5" Height="35" Click="btnSaveSettings_Click"/>
+                        </Grid>
+
+                    </StackPanel>
+                </ScrollViewer>
+            </TabItem>
+
+            <!-- Disaster Recovery Tab (Actions) -->
+            <TabItem Header="Disaster Recovery">
+                <ScrollViewer VerticalScrollBarVisibility="Auto">
+                    <Grid Margin="15">
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="*"/>
+                            <ColumnDefinition Width="*"/>
+                        </Grid.ColumnDefinitions>
+                        <Grid.RowDefinitions>
+                            <RowDefinition Height="Auto"/>
+                            <RowDefinition Height="Auto"/>
+                            <RowDefinition Height="Auto"/>
+                            <RowDefinition Height="Auto"/>
+                            <RowDefinition Height="Auto"/>
+                        </Grid.RowDefinitions>
+
+                        <!-- Recovery Blueprint Text -->
+                        <Border Grid.Row="0" Grid.Column="0" Grid.ColumnSpan="2" BorderBrush="#555555" BorderThickness="1" Background="#2D2D30" Padding="15" Margin="0,0,0,20">
+                            <StackPanel>
+                                <TextBlock FontSize="18" FontWeight="Bold" Foreground="#00A2ED" Margin="0,0,0,10">Disaster Recovery Blueprint</TextBlock>
+
+                                <TextBlock TextWrapping="Wrap" Margin="0,5">
+                                    <Run FontWeight="Bold" Foreground="#4CAF50">Phase 1 (Bare Metal):</Run> Boot to Windows Server setup media.
+                                    Click "Repair your computer" → Troubleshoot → System Image Recovery. Point to the WindowsImageBackup folder on the Staging Drive. This restores ALL drives, apps, and data.
+                                </TextBlock>
+
+                                <TextBlock TextWrapping="Wrap" Margin="0,5">
+                                    <Run FontWeight="Bold" Foreground="#4CAF50">Phase 2 (Cloud Pull):</Run> If the Staging Drive was destroyed, download the backup from Google Drive to an external drive.
+                                    Place the WindowsImageBackup folder at the drive root. Then follow Phase 1.
+                                </TextBlock>
+
+                                <TextBlock TextWrapping="Wrap" Margin="0,5">
+                                    <Run FontWeight="Bold" Foreground="#4CAF50">Phase 3 (AD/Post-Recovery):</Run> After recovery boot, AD DS enters non-authoritative DSRM. Verify AD data, then restart. Re-install this app to resume automated backups.
+                                </TextBlock>
+
+                                <Border Background="#4A1010" BorderBrush="#FF4500" BorderThickness="2" Margin="0,10,0,0" Padding="8">
+                                    <TextBlock TextWrapping="Wrap" FontWeight="Bold" Foreground="#FF9999" TextAlignment="Center" FontSize="11">
+                                        WARNING: DO NOT RESTORE A BACKUP OLDER THAN 180 DAYS — EXCEEDS AD TOMBSTONE LIFETIME
+                                    </TextBlock>
+                                </Border>
+                            </StackPanel>
+                        </Border>
+
+                        <Button x:Name="btnRunBackup" Content="Run Full Manual Backup" Grid.Row="1" Grid.Column="0" Height="40" Background="#1E7145" FontWeight="Bold" Click="btnRunBackup_Click"/>
+                        <Button x:Name="btnRetryUpload" Content="Retry Cloud Upload" Grid.Row="1" Grid.Column="1" Height="40" Click="btnRetryUpload_Click"/>
+
+                        <Button x:Name="btnConfigCloud" Content="Configure Cloud Storage" Grid.Row="2" Grid.Column="0" Height="40" Click="btnConfigCloud_Click"/>
+                        <Button x:Name="btnViewLog" Content="View Latest Log" Grid.Row="2" Grid.Column="1" Height="40" Click="btnViewLog_Click"/>
+
+                        <Button x:Name="btnCancel" Content="Cancel / Abort" Grid.Row="3" Grid.Column="0" Grid.ColumnSpan="2" Height="40" Background="#A1260D" FontWeight="Bold" Margin="5,10,5,5" Click="btnCancel_Click"/>
+                    </Grid>
+                </ScrollViewer>
+            </TabItem>
+        </TabControl>
+
+    </DockPanel>
+</Window>

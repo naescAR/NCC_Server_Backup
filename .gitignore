@@ -1,0 +1,43 @@
+# [Visual Studio]
+# User-specific files
+*.rsuser
+*.suo
+*.user
+*.userosscache
+*.sln.docstates
+
+# Build results
+[Dd]ebug/
+[Dd]ebugPublic/
+[Rr]elease/
+x64/
+x86/
+[Aa][Rr][Mm]/
+[Aa][Rr][Mm]64/
+bld/
+[Bb]in/
+[Oo]bj/
+[Pp]ublish/
+
+# Visual Studio 2015/2017/2019/2022 cache/options directory
+.vs/
+
+# [NCC Backup Orchestrator Specific]
+# Application settings (contain sensitive info)
+settings.json
+*.bak
+
+# Runtime dependencies / generated files
+rclone.conf
+rclone.exe
+NCC_Backup/Logs/
+*.log
+
+# [AI / Claude specific]
+.claude/
+CodeBundle.txt
+ProjectBundle.md
+
+# [OS generated files]
+.DS_Store
+Thumbs.db
